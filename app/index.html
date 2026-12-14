@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>EventFlow — участники события</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="db.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body data-state="loading">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">EF</span>
+        <span class="brand__name">EventFlow</span>
+      </div>
+      <span class="chip chip--mint">
+        <span class="chip__dot" aria-hidden="true"></span>
+        Локальное приложение
+      </span>
+    </div>
+  </header>
+
+  <main id="main" class="app-main">
+    <section class="event-head" aria-labelledby="event-title">
+      <div class="event-head__info">
+        <p class="eyebrow">Управление участниками</p>
+        <h1 id="event-title">Загрузка события…</h1>
+        <p class="event-meta" id="event-meta"></p>
+      </div>
+      <div class="event-actions">
+        <button class="btn btn--primary" type="button" data-action="add" disabled>
+          Добавить участника
+        </button>
+        <button class="btn" type="button" data-action="import" disabled>
+          Импорт CSV
+        </button>
+        <button class="btn" type="button" data-action="export" disabled>
+          Экспорт JSON
+        </button>
+        <button class="btn" type="button" data-action="restore" disabled>
+          Восстановить копию
+        </button>
+      </div>
+    </section>
+
+    <div class="loading-state" id="loading-state" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Открываем локальную базу данных…</p>
+    </div>
+
+    <div class="error-state" id="error-state" hidden>
+      <h2>Не удалось открыть данные</h2>
+      <p id="error-message">Проверьте настройки браузера и попробуйте снова.</p>
+      <button class="btn btn--primary" id="retry-button" type="button">Попробовать снова</button>
+    </div>
+
+    <div class="dashboard" id="dashboard" hidden>
+      <div class="dashboard__main">
+        <section class="metrics" aria-label="Показатели события">
+          <article class="metric metric--brand">
+            <span class="metric__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19" />
+                <circle cx="10" cy="8" r="3.2" />
+                <path d="M20 19v-1.4a3.4 3.4 0 0 0-2.6-3.3" />
+                <path d="M15.4 5.1a3.2 3.2 0 0 1 0 5.8" />
+              </svg>
+            </span>
+            <div class="metric__body">
+              <p class="metric__label">Всего активных</p>
+              <p class="metric__value" data-metric="total">0</p>
+            </div>
+          </article>
+
+          <article class="metric metric--success">
+            <span class="metric__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="8.2" />
+                <path d="m8.6 12.2 2.3 2.3 4.5-4.7" />
+              </svg>
+            </span>
+            <div class="metric__body">
+              <p class="metric__label">Подтверждены</p>
+              <p class="metric__value" data-metric="confirmed">0</p>
+            </div>
+          </article>
+
+          <article class="metric metric--mint">
+            <span class="metric__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="10" cy="8" r="3.2" />
+                <path d="M4 19v-1.5A3.5 3.5 0 0 1 7.5 14H12" />
+                <path d="m14.5 15.6 1.9 1.9 3.6-3.8" />
+              </svg>
+            </span>
+            <div class="metric__body">
+              <p class="metric__label">Пришли</p>
+              <p class="metric__value" data-metric="checkedin">0</p>
+            </div>
+          </article>
+
+          <article class="metric metric--warning">
+            <span class="metric__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="8.2" />
+                <path d="M12 7.8V12l2.9 1.7" />
+              </svg>
+            </span>
+            <div class="metric__body">
+              <p class="metric__label">Лист ожидания</p>
+              <p class="metric__value" data-metric="waitlist">0</p>
+            </div>
+          </article>
+
+          <p class="metrics__note" id="metrics-note" hidden>
+            Показатели рассчитаны по текущей выборке.
+          </p>
+        </section>
+
+        <section class="panel" aria-labelledby="participants-title">
+          <header class="panel__head">
+            <div>
+              <h2 id="participants-title">Участники</h2>
+              <p class="panel__hint" id="participants-count"></p>
+            </div>
+          </header>
+
+          <div class="toolbar" id="toolbar" hidden>
+            <div class="toolbar__search">
+              <label class="visually-hidden" for="search-input">Поиск участников</label>
+              <svg class="toolbar__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4 4" />
+              </svg>
+              <input id="search-input" type="search" placeholder="Поиск по имени, email или компании" autocomplete="off" />
+            </div>
+
+            <div class="toolbar__filters">
+              <label class="visually-hidden" for="filter-status">Фильтр по статусу</label>
+              <select id="filter-status"></select>
+
+              <label class="visually-hidden" for="filter-ticket">Фильтр по типу билета</label>
+              <select id="filter-ticket"></select>
+
+              <label class="visually-hidden" for="sort-order">Сортировка</label>
+              <select id="sort-order">
+                <option value="date-desc">Сначала новые</option>
+                <option value="date-asc">Сначала старые</option>
+                <option value="name-asc">Имя: А–Я</option>
+                <option value="name-desc">Имя: Я–А</option>
+              </select>
+
+              <button class="btn btn--ghost" type="button" id="reset-filters" disabled>
+                Сбросить
+              </button>
+            </div>
+          </div>
+
+          <div class="empty-state" id="empty-state" hidden>
+            <span class="empty-state__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19" />
+                <circle cx="10" cy="8" r="3.2" />
+                <path d="M20 19v-1.4a3.4 3.4 0 0 0-2.6-3.3" />
+                <path d="M15.4 5.1a3.2 3.2 0 0 1 0 5.8" />
+              </svg>
+            </span>
+            <h3>Пока нет участников</h3>
+            <p>
+              Добавьте первого участника вручную или импортируйте CSV.
+              Все записи сохранятся в этом браузере и останутся после перезагрузки.
+            </p>
+            <div class="empty-state__actions">
+              <button class="btn btn--primary" type="button" data-action="add">Добавить участника</button>
+              <button class="btn" type="button" data-action="import">Импорт CSV</button>
+            </div>
+          </div>
+
+          <div class="empty-state empty-state--search" id="no-results" hidden>
+            <h3>Ничего не найдено</h3>
+            <p>По текущему запросу и фильтрам нет участников. Сбросьте условия или измените запрос.</p>
+            <div class="empty-state__actions">
+              <button class="btn" type="button" id="no-results-reset">Сбросить условия</button>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="table-wrap" hidden>
+            <table class="participants-table">
+              <thead>
+                <tr>
+                  <th scope="col">Участник</th>
+                  <th scope="col">Билет</th>
+                  <th scope="col">Статус</th>
+                  <th scope="col">Регистрация</th>
+                  <th scope="col">Приход</th>
+                  <th scope="col">Действия</th>
+                </tr>
+              </thead>
+              <tbody id="participants-body"></tbody>
+            </table>
+          </div>
+
+          <footer class="table-footer" id="table-footer" hidden>
+            <p class="panel__hint" id="pagination-summary"></p>
+            <div class="pagination" role="group" aria-label="Страницы участников">
+              <button class="btn btn--sm" type="button" id="page-prev">Назад</button>
+              <span class="pagination__status" id="pagination-status"></span>
+              <button class="btn btn--sm" type="button" id="page-next">Вперёд</button>
+            </div>
+          </footer>
+        </section>
+      </div>
+
+      <aside class="panel activity" aria-labelledby="activity-title">
+        <header class="panel__head">
+          <h2 id="activity-title">Активность</h2>
+        </header>
+        <ul class="activity-list" id="activity-list"></ul>
+        <p class="activity__empty" id="activity-empty" hidden>
+          Действий пока нет. Здесь появятся импорты, архивация и другие изменения.
+        </p>
+      </aside>
+    </div>
+
+    <footer class="storage-note">
+      <span>Данные хранятся в IndexedDB этого браузера</span>
+      <code>eventflow-db · v1</code>
+    </footer>
+  </main>
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <dialog class="dialog" id="participant-dialog" aria-labelledby="participant-dialog-title">
+    <form class="dialog__sheet" id="participant-form" novalidate>
+      <header class="dialog__head">
+        <div>
+          <p class="eyebrow">Участник</p>
+          <h2 id="participant-dialog-title">Новый участник</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="Закрыть форму">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="dialog__body">
+        <div class="field">
+          <label for="field-name">Имя <span class="req" aria-hidden="true">*</span></label>
+          <input id="field-name" name="name" type="text" autocomplete="name" required aria-describedby="field-name-error" />
+          <p class="field-error" id="field-name-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="field-email">Email <span class="req" aria-hidden="true">*</span></label>
+          <input id="field-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="field-email-error" />
+          <p class="field-error" id="field-email-error" role="alert"></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="field-company">Компания</label>
+            <input id="field-company" name="company" type="text" autocomplete="organization" />
+            <p class="field-error" id="field-company-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="field-ticket">Тип билета</label>
+            <select id="field-ticket" name="ticket" required aria-describedby="field-ticket-error"></select>
+            <p class="field-error" id="field-ticket-error" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="field-status">Статус</label>
+          <select id="field-status" name="status" required aria-describedby="field-status-error"></select>
+          <p class="field-error" id="field-status-error" role="alert"></p>
+        </div>
+
+        <div class="check-field">
+          <input id="field-checkedin" name="checkedIn" type="checkbox" aria-describedby="checkin-hint" />
+          <div class="check-field__body">
+            <label for="field-checkedin">Пришёл на событие</label>
+            <p class="field-hint" id="checkin-hint">
+              Отметка доступна только для статуса «Подтверждён».
+            </p>
+          </div>
+        </div>
+
+        <p class="form-error" id="form-error" role="alert"></p>
+      </div>
+
+      <footer class="dialog__foot">
+        <button class="btn" type="button" data-close-dialog>Отмена</button>
+        <button class="btn btn--primary" type="submit" id="participant-submit" disabled>Сохранить</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="view-dialog" aria-labelledby="view-dialog-title">
+    <div class="dialog__sheet">
+      <header class="dialog__head">
+        <div>
+          <p class="eyebrow">Карточка участника</p>
+          <h2 id="view-dialog-title">Участник</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="Закрыть карточку">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="dialog__body">
+        <dl class="detail-list">
+          <div class="detail-list__row">
+            <dt>Имя</dt>
+            <dd id="view-name">—</dd>
+          </div>
+          <div class="detail-list__row">
+            <dt>Email</dt>
+            <dd id="view-email">—</dd>
+          </div>
+          <div class="detail-list__row">
+            <dt>Компания</dt>
+            <dd id="view-company">—</dd>
+          </div>
+          <div class="detail-list__row">
+            <dt>Билет</dt>
+            <dd id="view-ticket">—</dd>
+          </div>
+          <div class="detail-list__row">
+            <dt>Статус</dt>
+            <dd id="view-status">—</dd>
+          </div>
+          <div class="detail-list__row">
+            <dt>Регистрация</dt>
+            <dd id="view-registered">—</dd>
+          </div>
+          <div class="detail-list__row">
+            <dt>Приход</dt>
+            <dd id="view-checkin">—</dd>
+          </div>
+        </dl>
+      </div>
+
+      <footer class="dialog__foot dialog__foot--split">
+        <button class="btn btn--danger" type="button" id="view-archive">В архив</button>
+        <div class="dialog__foot-actions">
+          <button class="btn" type="button" data-close-dialog>Закрыть</button>
+          <button class="btn" type="button" id="view-checkin-toggle">Отметить приход</button>
+          <button class="btn btn--primary" type="button" id="view-edit">Изменить</button>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="dialog dialog--wide" id="import-dialog" aria-labelledby="import-dialog-title">
+    <div class="dialog__sheet">
+      <header class="dialog__head">
+        <div>
+          <p class="eyebrow">CSV</p>
+          <h2 id="import-dialog-title">Импорт участников</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="Закрыть импорт">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="dialog__body">
+        <div class="import-picker">
+          <p class="import-picker__title">Выберите CSV-файл</p>
+          <input class="file-input" id="import-file" type="file" accept=".csv,text/csv" aria-describedby="import-hint import-file-name" />
+          <p class="field-hint" id="import-hint">
+            Колонки: <code>name, email, company, ticket, status, checked_in, registered_at</code>.
+            Файл до 5 МБ, база не меняется до подтверждения.
+          </p>
+          <p class="import-file__name" id="import-file-name" role="status">Файл не выбран</p>
+        </div>
+
+        <p class="form-error" id="import-error" role="alert"></p>
+
+        <div class="import-preview" id="import-preview" hidden>
+          <div class="import-stats" aria-label="Итоги разбора файла">
+            <div class="import-stat">
+              <span class="import-stat__label">Найдено строк</span>
+              <span class="import-stat__value" id="import-total">0</span>
+            </div>
+            <div class="import-stat import-stat--success">
+              <span class="import-stat__label">Корректных</span>
+              <span class="import-stat__value" id="import-valid-count">0</span>
+            </div>
+            <div class="import-stat import-stat--danger">
+              <span class="import-stat__label">С ошибками</span>
+              <span class="import-stat__value" id="import-problem-count">0</span>
+            </div>
+            <div class="import-stat import-stat--warning">
+              <span class="import-stat__label">Из них дубликаты</span>
+              <span class="import-stat__value" id="import-duplicate-count">0</span>
+            </div>
+          </div>
+
+          <div class="import-block" id="import-issues-block" hidden>
+            <h3 id="import-issues-title">Ошибки и дубликаты</h3>
+            <ul class="import-issues" id="import-issues"></ul>
+          </div>
+
+          <div class="import-block" id="import-valid-block" hidden>
+            <h3 id="import-valid-title">К импорту</h3>
+            <div class="import-table-wrap">
+              <table class="import-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Строка</th>
+                    <th scope="col">Имя</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Компания</th>
+                    <th scope="col">Билет</th>
+                    <th scope="col">Статус</th>
+                    <th scope="col">Приход</th>
+                  </tr>
+                </thead>
+                <tbody id="import-valid-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <p class="import-empty" id="import-no-valid" hidden>
+            В файле нет корректных строк для импорта. Исправьте ошибки и выберите файл снова.
+          </p>
+        </div>
+      </div>
+
+      <footer class="dialog__foot dialog__foot--split">
+        <button class="btn" type="button" data-close-dialog>Отмена</button>
+        <button class="btn btn--primary" type="button" id="import-confirm" disabled>
+          Импортировать корректные (0)
+        </button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="dialog dialog--wide" id="restore-dialog" aria-labelledby="restore-dialog-title">
+    <div class="dialog__sheet">
+      <header class="dialog__head">
+        <div>
+          <p class="eyebrow">Резервная копия</p>
+          <h2 id="restore-dialog-title">Восстановление из JSON</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="Закрыть восстановление">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="dialog__body">
+        <div class="import-picker">
+          <p class="import-picker__title">Выберите файл резервной копии</p>
+          <input class="file-input" id="restore-file" type="file" accept=".json,application/json" aria-describedby="restore-hint restore-file-name" />
+          <p class="field-hint" id="restore-hint">
+            Подходит копия EventFlow со схемой версии 1. Текущие участники и журнал
+            не меняются, пока вы не подтвердите замену.
+          </p>
+          <p class="import-file__name" id="restore-file-name" role="status">Файл не выбран</p>
+        </div>
+
+        <p class="form-error" id="restore-error" role="alert"></p>
+
+        <div class="import-preview" id="restore-preview" hidden>
+          <div class="import-stats" id="restore-stats" aria-label="Содержимое резервной копии">
+            <div class="import-stat">
+              <span class="import-stat__label">Участников</span>
+              <span class="import-stat__value" id="restore-total">0</span>
+            </div>
+            <div class="import-stat import-stat--success">
+              <span class="import-stat__label">Активных</span>
+              <span class="import-stat__value" id="restore-active">0</span>
+            </div>
+            <div class="import-stat">
+              <span class="import-stat__label">В архиве</span>
+              <span class="import-stat__value" id="restore-archived">0</span>
+            </div>
+            <div class="import-stat">
+              <span class="import-stat__label">Записей журнала</span>
+              <span class="import-stat__value" id="restore-activity">0</span>
+            </div>
+          </div>
+
+          <dl class="detail-list">
+            <div class="detail-list__row">
+              <dt>Событие</dt>
+              <dd id="restore-event">—</dd>
+            </div>
+            <div class="detail-list__row">
+              <dt>Экспортировано</dt>
+              <dd id="restore-exported">—</dd>
+            </div>
+            <div class="detail-list__row">
+              <dt>Версия схемы</dt>
+              <dd id="restore-schema">—</dd>
+            </div>
+          </dl>
+
+          <p class="backup-warning" id="restore-warning">
+            Текущие участники и журнал будут полностью заменены данными из файла.
+            После подтверждения отменить восстановление нельзя.
+          </p>
+
+          <div class="import-block" id="restore-problems-block" hidden>
+            <h3 id="restore-problems-title">Проблемы в файле</h3>
+            <ul class="import-issues" id="restore-problems"></ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="dialog__foot">
+        <button class="btn" type="button" data-close-dialog>Отмена</button>
+        <button class="btn btn--danger" type="button" id="restore-confirm" disabled>
+          Заменить данные (0)
+        </button>
+      </footer>
+    </div>
+  </dialog>
+
+  <noscript>
+    <p class="noscript">Для работы EventFlow включите JavaScript в браузере.</p>
+  </noscript>
+</body>
+</html>

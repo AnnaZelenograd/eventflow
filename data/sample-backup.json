@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-08T11:44:16.054Z",
+  "event": {
+    "name": "Практикум «Продукты с ИИ»",
+    "venue": "Лекторий «Практикум»",
+    "capacity": 120
+  },
+  "participants": [
+    {
+      "id": "00910287-f6ef-4b19-b2ed-53679ba523da",
+      "name": "Ольга Белова",
+      "email": "olga.belova@example.ru",
+      "company": "Точка",
+      "ticket": "standard",
+      "status": "new",
+      "checkedIn": false,
+      "registeredAt": "2026-08-24T08:10:00.000Z",
+      "archivedAt": null
+    },
+    {
+      "id": "01a7b85d-2752-43f5-adcb-2c6ff4522569",
+      "name": "Анна Волкова",
+      "email": "anna.volkova@example.ru",
+      "company": "ZeroCoder",
+      "ticket": "vip",
+      "status": "confirmed",
+      "checkedIn": true,
+      "registeredAt": "2026-08-18T09:20:00.000Z",
+      "archivedAt": null
+    },
+    {
+      "id": "056ac22e-2349-45bd-bc71-7420d34bfdbb",
+      "name": "Елена Васильева",
+      "email": "elena.vasilieva@example.ru",
+      "company": "Пульс",
+      "ticket": "business",
+      "status": "confirmed",
+      "checkedIn": true,
+      "registeredAt": "2026-08-20T07:55:00.000Z",
+      "archivedAt": null
+    },
+    {
+      "id": "1667f846-40e7-4777-b476-d651a7b2eeb5",
+      "name": "Павел Ершов",
+      "email": "pavel.ershov@example.ru",
+      "company": "Мост",
+      "ticket": "vip",
+      "status": "confirmed",
+      "checkedIn": false,
+      "registeredAt": "2026-08-24T11:30:00.000Z",
+      "archivedAt": null
+    },
+    {
+      "id": "297b124a-820a-45d6-baac-d46786a4164c",
+      "name": "Павел Лебедев",
+      "email": "pavel.lebedev@example.ru",
+      "company": "Фокус",
+      "ticket": "business",
+      "status": "confirmed",
+      "checkedIn": false,
+      "registeredAt": "2026-08-23T16:05:00.000Z",
+      "archivedAt": null
+    },
+    {
+      "id": "2b96849f-95ae-431e-a630-6bb7800c5982",
+      "name": "Мария Кузнецова",
+      "email": "maria.kuznetsova@example.ru",
+      "company": "Север",
+      "ticket": "business",
+      "status": "new",
+      "checkedIn": false,
+      "registeredAt": "2026-08-19T08:40:00.000Z",
+      "archivedAt": null
+    },
+    {
+      "id": "3187ffea-1e2c-4b56-aa51-6d16ddebcc46",
+      "name": "Михаил Волков",
+      "email": "mikhail.volkov@example.ru",
+      "company": "Клевер",
+      "ticket": "vip",
+      "status": "confirmed",
+      "checkedIn": false,
+      "registeredAt": "2026-08-22T14:25:00.000Z",
+      "archivedAt": null
+    },
+    {
+      "id": "5ea25a8d-009a-449f-ba51-58fff7975536",
+      "name": "Ирина Фёдорова",
+      "email": "irina.fedorova@example.ru",
+      "company": "Орион",
+      "ticket": "standard",
+      "status": "waitlist",
+      "checkedIn": false,
+      "registeredAt": "2026-08-22T09:00:00.000Z",
+      "archivedAt": null
+    },
+    {
+      "id": "7693f0cb-bd11-46a9-b5e8-c6d82844c6c4",
+      "name": "Алексей Попов",
+      "email": "alexey.popov@example.ru",
+      "company": "Гранит",
+      "ticket": "standard",
+      "status": "cancelled",
+      "checkedIn": false,
+      "registeredAt": "2026-08-20T13:30:00.000Z",
+      "archivedAt": null
+    },
+    {
+      "id": "9c36d390-072d-4dd0-8c8c-ff22d5ccaa90",
+      "name": "Анна",
+      "email": "sunraising@mail.ru",
+      "company": "Ромашка",
+      "ticket": "business",
+      "status": "confirmed",
+      "checkedIn": true,
+      "registeredAt": "2026-12-08T11:01:32.192Z",
+      "archivedAt": null
+    },
+    {
+      "id": "aa4b1f50-257e-4457-b65e-498207b2af0c",
+      "name": "Николай Морозов",
+      "email": "nikolay.morozov@example.ru",
+      "company": "Линия",
+      "ticket": "business",
+      "status": "confirmed",
+      "checkedIn": true,
+      "registeredAt": "2026-08-21T15:45:00.000Z",
+      "archivedAt": null
+    },
+    {
+      "id": "b5575edb-6c97-492a-83b6-8d89c7cd8a59",
+      "name": "Иван Смирнов",
+      "email": "ivan.smirnov@example.ru",
+      "company": "Альфа",
+      "ticket": "standard",
+      "status": "confirmed",
+      "checkedIn": false,
+      "registeredAt": "2026-08-18T11:05:00.000Z",
+      "archivedAt": null
+    },
+    {
+      "id": "d5250939-b424-4f08-9640-e541858a5e3e",
+      "name": "София Новикова",
+      "email": "sofia.novikova@example.ru",
+      "company": "Маяк",
+      "ticket": "vip",
+      "status": "new",
+      "checkedIn": false,
+      "registeredAt": "2026-08-21T10:10:00.000Z",
+      "archivedAt": null
+    },
+    {
+      "id": "e1008c29-8959-4ce6-b9a2-88ac0c895467",
+      "name": "Вера Алексеева",
+      "email": "vera.alexeeva@example.ru",
+      "company": "Старт",
+      "ticket": "standard",
+      "status": "new",
+      "checkedIn": false,
+      "registeredAt": "2026-08-23T08:35:00.000Z",
+      "archivedAt": null
+    },
+    {
+      "id": "e79da7ac-87be-4917-b917-a3c433df9ce1",
+      "name": "Дмитрий Соколов",
+      "email": "dmitry.sokolov@example.ru",
+      "company": "Вектор",
+      "ticket": "standard",
+      "status": "waitlist",
+      "checkedIn": false,
+      "registeredAt": "2026-08-19T12:15:00.000Z",
+      "archivedAt": null
+    }
+  ],
+  "activity": [
+    {
+      "id": "13ffe3c7-24fb-4ab0-bbf9-8edb273fae89",
+      "type": "participant-created",
+      "message": "Добавлен участник: Анна",
+      "tone": "success",
+      "participantId": "9c36d390-072d-4dd0-8c8c-ff22d5ccaa90",
+      "createdAt": "2026-12-08T11:01:32.193Z"
+    },
+    {
+      "id": "419004e2-f28d-4e82-9a6a-a31d3a19d999",
+      "type": "participant-updated",
+      "message": "Изменён участник: Анна",
+      "tone": "brand",
+      "participantId": "9c36d390-072d-4dd0-8c8c-ff22d5ccaa90",
+      "createdAt": "2026-12-08T11:01:47.701Z"
+    },
+    {
+      "id": "a1e88a80-5ea3-454c-af30-eda4e0c8cdb7",
+      "type": "csv-import",
+      "message": "Импорт CSV: добавлено 12 участников из participants.csv",
+      "tone": "success",
+      "participantId": null,
+      "createdAt": "2026-12-08T11:33:00.118Z"
+    },
+    {
+      "id": "0e734aa9-0c73-4d7e-a7a5-d8103051ba16",
+      "type": "csv-import",
+      "message": "Импорт CSV: добавлено 2 участника из participants-with-errors.csv, пропущено 6 строк",
+      "tone": "success",
+      "participantId": null,
+      "createdAt": "2026-12-08T11:33:20.794Z"
+    }
+  ]
+}
